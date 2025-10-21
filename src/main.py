@@ -1,16 +1,16 @@
 import tkinter as tk
-import ctypes
+import sys
+import os
 
-user32 = ctypes.windll.user32
-screensize = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
-scalingFactor = ctypes.windll.shcore.GetScaleFactorForDevice(0) / 100
+root = tk.Tk()
+screensize = (root.winfo_screenwidth(), root.winfo_screenheight())
+scalingFactor = root.tk.call('tk', 'scaling')
 
-# Setting window size according to screen size and placing the window centered horizontally and slightly raised vertically
-windowsize = str(str(int(screensize[0]*scalingFactor*1/4))+'x'+str(int(screensize[1]*scalingFactor*1/3))+'+'+str(int(screensize[0]*scalingFactor*1/8))+'+'+str(int(screensize[1]*scalingFactor*1/12)))
+# Setting window size and placement
+windowsize = f"{int(screensize[0]*1/4)}x{int(screensize[1]*1/3)}+{int(screensize[0]*1/8)}+{int(screensize[1]*1/12)}"
+padding = int(10 * scalingFactor)
 
-padding = int(10*scalingFactor)
-
-ctypes.windll.shcore.SetProcessDpiAwareness(1)
+root.destroy()
 
 class App(tk.Tk):
     def __init__(self): #constructor
@@ -18,27 +18,35 @@ class App(tk.Tk):
 
         # main setup
         self.config(bg='#272829')
-        self.title("Stepper-Driver Current Calculator")
-        self.iconbitmap("") #"./icon.ico" does not work as a onefile executable
+        self.title("Stepper-Driver Calculator")
+
+        base_path = os.path.dirname(__file__)
+        ico_path = os.path.join(base_path, "../data/icon.ico")
+        png_path = os.path.join(base_path, "../data/icon.png")
+
+        if sys.platform.startswith("win"):
+            # Windows: classic iconbitmap
+            if os.path.exists(ico_path):
+                self.iconbitmap(ico_path)
+        else:
+            # Linux/macOS
+            if os.path.exists(png_path):
+                icon = tk.PhotoImage(png_path)
+                self.iconphoto(True, icon)
+
         self.geometry(windowsize)
         self.minsize(640, 480)
 
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=1)
 
-        self.turned_on = True
         self.protocol("WM_DELETE_WINDOW", self.on_close)
 
         # widgets
         self.mainMenu = MainMenu(self)
         self.mainMenu.grid(row=0, column=0, sticky="nsew")
 
-        #run
-        while(self.turned_on):
-            self.update()
-
     def on_close(self):
-        self.turned_on  = False
         self.destroy()
         assert('terminated successfully!')
 
