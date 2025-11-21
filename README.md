@@ -18,9 +18,13 @@ No manual installation of dependencies is required. The build script automatical
 It is still recommended to use a Python virtual environment to isolate the build:
 
 ```bash
-python -m venv venv
-source venv/bin/activate   # Linux
-venv\Scripts\activate      # Windows
+# Windows
+python -m venv .venv        
+.venv\Scripts\activate
+
+# Linux
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 ---
