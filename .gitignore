@@ -3,4 +3,5 @@
 
 assets/
 build/
+dist/
 *.spec
